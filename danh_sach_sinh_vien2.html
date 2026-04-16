@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Danh Sách Sinh Viên – HVNH</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+
+  <style>
+    /* ===== CSS VARIABLES ===== */
+    :root {
+      --xanh-dam:   #003F8A;   /* Xanh HVNH đậm */
+      --xanh-nhat:  #1565C0;   /* Xanh vừa */
+      --xanh-sang:  #1E88E5;   /* Xanh sáng */
+      --vang:       #FFB300;   /* Vàng nhấn */
+      --nen:        #F0F4FF;   /* Nền trang */
+      --trang:      #FFFFFF;
+      --xam-nhat:   #F5F7FA;
+      --xam:        #6B7280;
+      --den:        #1A1A2E;
+      --border:     #D1D9F0;
+      --shadow:     0 2px 12px rgba(0,63,138,0.10);
+      --radius:     12px;
+    }
+
+    /* ===== RESET & BASE ===== */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background: var(--nen);
+      color: var(--den);
+      min-height: 100vh;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      background: linear-gradient(135deg, var(--xanh-dam) 0%, var(--xanh-sang) 100%);
+      color: white;
+      padding: 32px 24px 28px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Hoa văn nền header */
+    header::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 220px; height: 220px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.07);
+    }
+    header::after {
+      content: '';
+      position: absolute;
+      bottom: -40px; left: -40px;
+      width: 160px; height: 160px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+    }
+
+    .header-logo {
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.75);
+      margin-bottom: 6px;
+    }
+
+    header h1 {
+      font-size: clamp(20px, 5vw, 30px);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 14px;
+      color: rgba(255,255,255,0.80);
+    }
+
+    /* ===== MAIN CONTAINER ===== */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 16px 48px;
+    }
+
+  /* ===== BẢNG SINH VIÊN ===== */
+    .table-wrap {
+      background: var(--trang);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow-x: auto; /* Scroll ngang trên màn nhỏ */
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    thead tr {
+      background: var(--xanh-dam);
+      color: white;
+    }
+
+    thead th {
+      padding: 14px 16px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+
+    thead th:first-child { border-radius: var(--radius) 0 0 0; }
+    thead th:last-child  { border-radius: 0 var(--radius) 0 0; }
+
+    tbody tr {
+      border-bottom: 1px solid var(--xam-nhat);
+      transition: background 0.15s;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+
+    tbody tr:hover { background: #EFF4FF; }
+
+    td {
+      padding: 12px 16px;
+      vertical-align: middle;
+    }
+
+    /* Cột STT */
+    td:first-child {
+      color: var(--xam);
+      font-size: 13px;
+      width: 48px;
+      text-align: center;
+    }
+
+    /* Mã SV dùng font mono */
+    .msv {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--xanh-nhat);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Họ tên in đậm */
+    .hoten { font-weight: 600; }
+
+    /* Badge khóa */
+    .khoa-badge {
+      display: inline-block;
+      background: #EBF3FF;
+      color: var(--xanh-dam);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Badge khoa */
+    .khoa-ten {
+      font-size: 12px;
+      color: var(--xam);
+      white-space: nowrap;
+    }
+
+    /* Email */
+    .email {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: #0D6EFD;
+      word-break: break-all;
+    }
+
+    /* ===== TRẠNG THÁI RỖng ===== */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--xam);
+    }
+
+   
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 600px) {
+      .info-cards { grid-template-columns: 1fr 1fr; }
+      thead th, td { padding: 10px 10px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-logo">Học Viện Ngân Hàng – Banking Academy of Vietnam</div>
+  <h1>📋 Danh Sách Sinh Viên</h1>
+  <p>Khoa Công Nghệ Thông Tin &amp; Kinh Tế Số</p>
+</header>
+
+<!-- NỘI DUNG CHÍNH -->
+<div class="container">
+
+  <!-- Thẻ thông tin tổng quan (sẽ được điền bởi JS) -->
+  <div class="info-cards" id="infoCards"></div>
+
+  <!-- Bảng danh sách -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>STT</th>
+          <th>Mã SV</th>
+          <th>Họ và Tên</th>
+          <th>Khóa</th>
+          <th>Khoa</th>
+          <th>Email HVNH</th>
+        </tr>
+      </thead>
+      <tbody id="tablebody"></tbody>
+    </table>
+  </div>
+
+</div>
+
+
+<script>
+  // ==============================================
+  //  DỮ LIỆU THÔ – Copy từ file Excel
+  // ==============================================
+  const duLieuTho = [
+    [1,  "27A4042905", "Ngô Hải An"],
+    [2,  "26A4040701", "Nguyễn Hữu An"],
+    [3,  "27A4042909", "Nguyễn Hoàng Anh"],
+    [4,  "27A4042911", "Nguyễn Việt Anh"],
+    [5,  "26A4041215", "Phùng Gia Bảo"],
+    [6,  "27A4042917", "Ngô Thị Huyền Diệu"],
+    [7,  "27A4042919", "Nguyễn Anh Dũng"],
+    [8,  "27A4042923", "Nông Lăng Đức Dương"],
+    [9,  "27A4042924", "Nguyễn Khắc Đạt"],
+    [10, "27A4043283", "Nguyễn Thành Đạt"],
+    [11, "27A4042926", "Phạm Trung Đức"],
+    [12, "27A4042929", "Cao Vũ Thu Hà"],
+    [13, "27A4042930", "Đồng Thị Hà"],
+    [14, "27A4042931", "Hoàng Thị Ngọc Hà"],
+    [15, "27A4042932", "Nguyễn Ngọc Hà"],
+    [16, "27A4042934", "Vũ Thu Hiền"],
+    [17, "27A4042938", "Trần Mạnh Hiếu"],
+    [18, "25A4041541", "Huỳnh Lê Hoàng"],
+    [19, "26A4010899", "Lê Việt Hoàng"],
+    [20, "27A4042956", "Hoàng Thị Ngọc Linh"],
+    [21, "27A4042957", "Nguyễn Huyền Linh"],
+    [22, "26A4041702", "Nguyễn Nhật Linh"],
+    [23, "27A4043310", "Nguyễn Thị Ngọc Linh"],
+    [24, "26A4041705", "Ninh Phương Linh"],
+    [25, "27A4043315", "Dương Thị Quỳnh Mai"],
+    [26, "26A4041712", "Trịnh Thị Tuyết Mai"],
+    [27, "26A4041714", "Nguyễn Thị Trà My"],
+    [28, "27A4042964", "Đỗ Phương Nam"],
+    [29, "27A4042967", "Ngọ Kim Ngân"],
+    [30, "27A4042969", "Nguyễn Hà Tuấn Nghĩa"],
+    [31, "26A4042122", "Trịnh Thị Nhâm"],
+    [32, "27A4042971", "Hà Bảo Nhi"],
+    [33, "27A4042976", "Nguyễn Thu Phương (LT)"],
+    [34, "26A4042135", "Lại Minh Quân"],
+    [35, "27A4042983", "Vũ Bảo Sơn"],
+    [36, "27A4042984", "Phạm Đỗ Hà Thanh"],
+    [37, "27A4042985", "Hoàng Phạm Thành"],
+    [38, "27A4042986", "Nguyễn Tiến Thành"],
+    [39, "27A4042989", "Nguyễn Thị Minh Thu (LT)"],
+    [40, "27A4042992", "Phạm Hoa Thủy Tiên"],
+    [41, "27A4042999", "Mai Thanh Tùng"],
+    [42, "27A4042997", "Nguyễn Thế Tú"],
+    [43, "27A4043002", "Nguyễn Khánh Vân"],
+  ];
+
+
+  // ==============================================
+  //  BẢNG CHUYỂN ĐỔI DẤU TIẾNG VIỆT → KHÔNG DẤU
+  // ==============================================
+  function boiDau(str) {
+    // Bảng ánh xạ từng ký tự có dấu → không dấu
+    const bangMap = {
+      à:'a',á:'a',â:'a',ã:'a',ả:'a',ạ:'a',
+      ă:'a',ằ:'a',ắ:'a',ẵ:'a',ẳ:'a',ặ:'a',
+      â:'a',ầ:'a',ấ:'a',ẫ:'a',ẩ:'a',ậ:'a',
+      è:'e',é:'e',ê:'e',ẽ:'e',ẻ:'e',ẹ:'e',
+      ề:'e',ế:'e',ễ:'e',ể:'e',ệ:'e',
+      ì:'i',í:'i',ĩ:'i',ỉ:'i',ị:'i',
+      ò:'o',ó:'o',ô:'o',õ:'o',ỏ:'o',ọ:'o',
+      ồ:'o',ố:'o',ỗ:'o',ổ:'o',ộ:'o',
+      ơ:'o',ờ:'o',ớ:'o',ỡ:'o',ở:'o',ợ:'o',
+      ù:'u',ú:'u',ũ:'u',ủ:'u',ụ:'u',
+      ư:'u',ừ:'u',ứ:'u',ữ:'u',ử:'u',ự:'u',
+      ỳ:'y',ý:'y',ỹ:'y',ỷ:'y',ỵ:'y',
+      đ:'d',
+      // Chữ HOA
+      À:'a',Á:'a',Â:'a',Ã:'a',Ả:'a',Ạ:'a',
+      Ă:'a',Ằ:'a',Ắ:'a',Ẵ:'a',Ẳ:'a',Ặ:'a',
+      Ầ:'a',Ấ:'a',Ẫ:'a',Ẩ:'a',Ậ:'a',
+      È:'e',É:'e',Ê:'e',Ẽ:'e',Ẻ:'e',Ẹ:'e',
+      Ề:'e',Ế:'e',Ễ:'e',Ể:'e',Ệ:'e',
+      Ì:'i',Í:'i',Ĩ:'i',Ỉ:'i',Ị:'i',
+      Ò:'o',Ó:'o',Ô:'o',Õ:'o',Ỏ:'o',Ọ:'o',
+      Ồ:'o',Ố:'o',Ỗ:'o',Ổ:'o',Ộ:'o',
+      Ơ:'o',Ờ:'o',Ớ:'o',Ỡ:'o',Ở:'o',Ợ:'o',
+      Ù:'u',Ú:'u',Ũ:'u',Ủ:'u',Ụ:'u',
+      Ư:'u',Ừ:'u',Ứ:'u',Ữ:'u',Ử:'u',Ự:'u',
+      Ỳ:'y',Ý:'y',Ỹ:'y',Ỷ:'y',Ỵ:'y',
+      Đ:'d',
+    };
+    return str.split('').map(c => bangMap[c] || c).join('');
+  }
+
+
+  // ==============================================
+  //  CLASS SINH VIÊN
+  //  Định nghĩa kiểu dữ liệu và các phương thức
+  // ==============================================
+  class SinhVien {
+
+    /**
+     * Khởi tạo đối tượng SinhVien
+     * @param {number} stt   - Số thứ tự
+     * @param {string} maSV  - Mã sinh viên (VD: 27A4041234)
+     * @param {string} hoTen - Họ và tên đầy đủ
+     */
+    constructor(stt, maSV, hoTen) {
+      this.stt   = stt;
+      this.maSV  = maSV.trim();
+      // Xóa "(LT)" nếu có trong tên
+      this.hoTen = hoTen.replace(/\(LT\)/i, '').trim();
+    }
+
+    // ---------- CÁC PHƯƠNG THỨC (method) ----------
+
+    /** Tách các phần của mã sinh viên */
+    tachMaSV() {
+      // VD: "27A4041234" → khoaCode="27A", maKhoa="404", soSV="1234"
+      const match = this.maSV.match(/^(\d{2}[A-Z])(\d{3})(\d+)$/);
+      if (!match) return { khoaCode: '', maKhoa: '', soSV: '' };
+      return {
+        khoaCode: match[1],   // "27A"
+        maKhoa:   match[2],   // "404"
+        soSV:     match[3],   // "1234"
+      };
+    }
+
+    /** Trả về tên khóa học  VD: K27 */
+    layKhoa() {
+      const { khoaCode } = this.tachMaSV();
+      const so = khoaCode.replace(/[^0-9]/g, ''); // lấy số
+      return so ? `K${so}` : '—';
+    }
+
+    /** Trả về tên khoa dựa trên mã khoa */
+    layTenKhoa() {
+      const { maKhoa } = this.tachMaSV();
+      const bangKhoa = {
+        '404': 'CNTT & Kinh Tế Số',
+        '401': 'Kế Toán',
+        '402': 'Tài Chính',
+        '403': 'Ngân Hàng',
+        '010': 'Ngoại Ngữ',
+      };
+      return bangKhoa[maKhoa] || `Khoa ${maKhoa}`;
+    }
+
+    /**
+     * Tạo email theo quy tắc:
+     *   <tên><chữ_cái_đầu_họ_đệm>.<maSV_viết_thường>@hvnh.edu.vn
+     *   VD: Nguyễn Văn Bình, MSV 27A4041234 → binhnv.27a4041234@hvnh.edu.vn
+     */
+    taoEmail() {
+      const parts = this.hoTen.split(' ').filter(p => p.length > 0);
+      if (parts.length === 0) return '';
+
+      // Phần tên (từ cuối cùng)
+      const ten = boiDau(parts[parts.length - 1]).toLowerCase();
+
+      // Chữ cái đầu của Họ + các tên đệm (tất cả các từ trừ từ cuối)
+      const chuDauHoDem = parts
+        .slice(0, parts.length - 1)
+        .map(p => boiDau(p)[0].toLowerCase())
+        .join('');
+
+      const maSVthuong = this.maSV.toLowerCase();
+
+      return `${ten}${chuDauHoDem}.${maSVthuong}@hvnh.edu.vn`;
+    }
+
+    toString() {
+      return `[${this.maSV}] ${this.hoTen} – ${this.taoEmail()}`;
+    }
+  }
+
+
+  // ==============================================
+  //  TẠO DANH SÁCH SINH VIÊN TỪ DỮ LIỆU THÔ
+  // ==============================================
+  const danhSach = duLieuTho.map(
+    ([stt, maSV, hoTen]) => new SinhVien(stt, maSV, hoTen)
+  );
+
+
+  // ==============================================
+  //  HIỂN THỊ THẺ THÔNG TIN TỔNG QUAN
+  // ==============================================
+  function hienThiInfoCards() {
+    // Đếm số sinh viên theo khóa
+    const dếmKhoa = {};
+    danhSach.forEach(sv => {
+      const k = sv.layKhoa();
+      dếmKhoa[k] = (dếmKhoa[k] || 0) + 1;
+    });
+  }
+
+  // ==============================================
+  //  HIỂN THỊ BẢNG DANH SÁCH
+  // ==============================================
+  function hienThiBang(ds) {
+    const tbody = document.getElementById('tablebody');
+
+    // Tạo từng dòng bảng
+    tbody.innerHTML = ds.map(sv => `
+      <tr>
+        <td>${sv.stt}</td>
+        <td><span class="msv">${sv.maSV}</span></td>
+        <td><span class="hoten">${sv.hoTen}</span></td>
+        <td><span class="khoa-badge">${sv.layKhoa()}</span></td>
+        <td><span class="khoa-ten">${sv.layTenKhoa()}</span></td>
+        <td><span class="email">${sv.taoEmail()}</span></td>
+      </tr>
+    `).join('');
+  }
+
+
+  // ==============================================
+  //  KHỞI CHẠY KHI TRANG TẢI XONG
+  // ==============================================
+  hienThiInfoCards();
+  hienThiBang(danhSach);
+
+</script>
+</body>
+</html>
